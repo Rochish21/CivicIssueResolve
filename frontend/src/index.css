@@ -1,0 +1,192 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Civic Issue Reporting System Design System */
+
+@layer base {
+  :root {
+    /* Core Civic Colors */
+    --background: 245 25% 98%;
+    --foreground: 210 15% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 210 15% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 15% 12%;
+
+    /* Trust Blue - Primary civic color */
+    --primary: 213 0% 0%;
+    --primary-foreground: 0 0% 100%;
+    --primary-light: 213 0% 92%;
+    --primary-dark: 213 0% 0%;
+
+    /* Civic Green - Secondary civic color */
+    --secondary: 158 0% 0%;
+    --secondary-foreground: 0 0% 100%;
+    --secondary-light: 158 0% 0%;
+
+    /* Civic Gradients */
+    --gradient-civic: linear-gradient(135deg, hsl(213 94% 48%), hsl(158 64% 42%));
+    --gradient-hero: linear-gradient(135deg, hsl(213 85% 92%) 0%, hsl(158 55% 88%) 100%);
+    --gradient-status: linear-gradient(90deg, hsl(142 76% 36%), hsl(158 64% 42%));
+
+    /* Civic Shadows */
+    --shadow-civic: 0 4px 24px hsl(213 94% 48% / 0.12);
+    --shadow-card: 0 2px 8px hsl(210 20% 20% / 0.08);
+    --shadow-hover: 0 0px 0px hsl(213 94% 48% / 0.16);
+
+    /* Neutral System */
+    --muted: 210 20% 96%;
+    --muted-foreground: 210 10% 45%;
+
+    --accent: 213 85% 95%;
+    --accent-foreground: 213 94% 48%;
+
+    /* Status Colors */
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Interface Elements */
+    --border: 210 20% 88%;
+    --input: 210 20% 94%;
+    --ring: 213 94% 48%;
+
+    --radius: 0.5rem;
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+@layer components {
+  /* Civic Component Utilities */
+  .civic-card {
+    @apply bg-card shadow-[var(--shadow-card)] border border-border rounded-lg;
+  }
+  
+  .civic-button-primary {
+    @apply bg-gradient-to-r from-primary to-secondary hover:shadow-[var(--shadow-hover)] 
+           text-primary-foreground font-semibold px-6 py-3 rounded-lg 
+           transition-all duration-300 transform hover:scale-105;
+  }
+  
+  .civic-button-secondary {
+    @apply bg-secondary/10 hover:bg-secondary/20 text-secondary 
+           border border-secondary/20 hover:border-secondary/40
+           font-semibold px-6 py-3 rounded-lg transition-all duration-200;
+  }
+  
+  .status-badge-pending {
+    @apply bg-warning/10 text-warning border border-warning/20 px-3 py-1 rounded-full text-sm font-medium;
+  }
+  
+  .status-badge-progress {
+    @apply bg-primary/10 text-primary border border-primary/20 px-3 py-1 rounded-full text-sm font-medium;
+  }
+  
+  .status-badge-resolved {
+    @apply bg-success/10 text-success border border-success/20 px-3 py-1 rounded-full text-sm font-medium;
+  }
+
+  .status-badge-flagged {
+  @apply bg-red-100 text-red-700 border border-red-300 px-3 py-1 rounded-full text-sm font-medium;
+  }
+
+}
+
+@layer utilities {
+  /* Civic Animations */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  
+  @keyframes pulse-civic {
+    0%, 100% { box-shadow: 0 0 0 0 hsl(213 94% 48% / 0.4); }
+    50% { box-shadow: 0 0 0 10px hsl(213 94% 48% / 0); }
+  }
+  
+  .animate-fadeIn {
+    animation: fadeIn 0.6s ease-out;
+  }
+  
+  .animate-slideIn {
+    animation: slideIn 0.4s ease-out;
+  }
+  
+  .animate-pulse-civic {
+    animation: pulse-civic 2s infinite;
+  }
+}
