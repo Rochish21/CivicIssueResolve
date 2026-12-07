@@ -1,4 +1,3 @@
-from ..ml.predict import analyze_issue_image
 from flask import Blueprint, request, jsonify, current_app, send_from_directory,redirect
 from .. import db
 from ..models.models import User, Issue, Comment,Flag
@@ -18,10 +17,6 @@ mail = Mail()
 UPLOAD_FOLDER = os.path.join(os.getcwd(),'uploads')
 otp_store = {}
 
-from flask import Flask, request, jsonify
-from datetime import datetime
-
-app = Flask(__name__)
 
 def is_near_school_or_hospital(lat, lng, radius_m=500):
     """Query OpenStreetMap Overpass API for schools or hospitals near (lat, lng)."""
@@ -228,8 +223,16 @@ def predict_issue_from_image():
     image_path = os.path.join(upload_folder, file.filename)
     file.save(image_path)
 
-    result = analyze_issue_image(image_path)
-    return jsonify(result), 200
+    try:
+        from ..ml.predict import analyze_issue_image
+        result = analyze_issue_image(image_path)
+        return jsonify(result), 200
+    except ModuleNotFoundError as exc:
+        current_app.logger.warning("ML inference dependencies are unavailable: %s", exc)
+        return jsonify({'error': 'Image prediction is temporarily unavailable on this deployment.'}), 503
+    except Exception:
+        current_app.logger.exception("Image prediction failed")
+        return jsonify({'error': 'Image prediction failed.'}), 500
 
 
 #CITIZEN DASH BOARD
@@ -358,7 +361,7 @@ def create_issue():
     }), 201
 
 #TRACK ISSUE
-@bp.route('track//issues/<string:issue_id>', methods=['GET'])
+@bp.route('/track/issues/<string:issue_id>', methods=['GET'])
 def get_issue(issue_id):
     issue = Issue.query.filter_by(issue_id=issue_id).first()
     if not issue:
