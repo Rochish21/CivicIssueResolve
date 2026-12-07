@@ -3,7 +3,7 @@
 ## Proposed services
 
 - Frontend: Vercel. Set project root to `frontend`, build command `npm run build`, output directory `dist`.
-- API: Render using `backend/render.yaml` (Blueprint). Dockerfile and context are under `backend/`.
+- API: Render using the root-level `render.yaml` Blueprint. Dockerfile and context are under `backend/`.
 - Database: Neon PostgreSQL. Set its connection string as Render `DATABASE_URL` and use SSL settings supplied by Neon.
 - Images: durable object storage is still required. Current routes write to local `backend/uploads`; Render container filesystem is ephemeral, so uploaded images may disappear on restart/redeploy. Cloudinary/object storage is not implemented in this branch.
 
