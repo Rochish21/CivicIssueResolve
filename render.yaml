@@ -2,6 +2,7 @@ services:
   - type: web
     name: civic-issue-resolve-api
     runtime: docker
+    plan: free
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     healthCheckPath: /api/health
@@ -15,7 +16,7 @@ services:
       - key: FRONTEND_ORIGINS
         sync: false
       - key: CLOUDINARY_CLOUD_NAME
-        value: aefw1fqr
+        value: aef1w1fqr
       - key: CLOUDINARY_API_KEY
         sync: false
       - key: CLOUDINARY_API_SECRET
