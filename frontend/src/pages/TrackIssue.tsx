@@ -1,4 +1,4 @@
-import API_BASE_URL from "@/config";
+import API_BASE_URL, { getIssueImageUrl } from "@/config";
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -245,9 +245,9 @@ const TrackIssue = () => {
                     <div className="mt-4">
                       <h3 className="font-semibold text-foreground mb-2">Attached Image</h3>
                       <img
-                        src={`${API_BASE_URL}/uploads/${issue.image_url}`}
+                        src={getIssueImageUrl(issue.image_url)}
                         className="w-32 h-32 rounded-xl border border-border  object-cover cursor-pointer transition-transform hover:scale-[1.02]"
-                        onClick={() => window.open(`${API_BASE_URL}/uploads/${issue.image_url}`, "_blank")}
+                        onClick={() => window.open(getIssueImageUrl(issue.image_url), "_blank")}
                         onError={(e) => (e.currentTarget.src = "/placeholder.jpg")}
                         alt={issue.title}
                       />
