@@ -7,6 +7,9 @@ from werkzeug.utils import secure_filename
 
 def save_issue_image(file_storage):
     """Persist an issue image and return either its hosted URL or local filename."""
+    if not (file_storage.mimetype or "").lower().startswith("image/"):
+        raise ValueError("Only image uploads are accepted.")
+
     original_name = secure_filename(file_storage.filename or "issue-image")
     if not original_name:
         original_name = "issue-image"
