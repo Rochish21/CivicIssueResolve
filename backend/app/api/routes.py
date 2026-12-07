@@ -731,7 +731,7 @@ def serve_uploaded_file(filename):
 def heat_map():
     cos=Issue.query.all()
     if not cos:
-        return 500
+        return jsonify([]), 200
     res=[]
     for co in cos:
         new={}
