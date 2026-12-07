@@ -1,4 +1,4 @@
-import API_BASE_URL from "@/config";
+import API_BASE_URL, { getIssueImageUrl } from "@/config";
 import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -202,9 +202,9 @@ const AssignedReports = () => {
                       <div className="mt-4">
                         <h3 className="font-semibold text-foreground mb-2">Attached Image</h3>
                         <img
-                          src={`${API_BASE_URL}/uploads/${issue.image_url}`}
+                          src={getIssueImageUrl(issue.image_url)}
                           className="w-32 h-32 rounded-xl border object-cover hover:scale-[1.02] cursor-pointer"
-                          onClick={() => window.open(`${API_BASE_URL}/uploads/${issue.image_url}`, "_blank")}
+                          onClick={() => window.open(getIssueImageUrl(issue.image_url), "_blank")}
                           alt={issue.title}
                         />
                       </div>
