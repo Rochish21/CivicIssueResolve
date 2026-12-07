@@ -1,3 +1,4 @@
+import API_BASE_URL from "@/config";
 import React, { createContext, useContext, useState, useEffect } from "react";
 
 export type UserRole = "citizen" | "authority";
@@ -57,7 +58,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(true);
     try {
         console.log("here done");
-        const response = await fetch("http://127.0.0.1:5000/api/users/login", {
+        const response = await fetch(API_BASE_URL + "/users/login", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -100,7 +101,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signup = async (userData: Partial<User> & { password: string; role: UserRole }): Promise<boolean> => {
     setIsLoading(true);
     try {
-    const response = await fetch("http://127.0.0.1:5000/api/users", {
+    const response = await fetch(API_BASE_URL + "/users", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
