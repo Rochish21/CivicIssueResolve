@@ -75,7 +75,7 @@ def rule_based_score(issue):
         "damaged electric wires and poles":50,
         "pothole issues":40,
         "water logging": 40,
-        "broken_streetLights": 35,
+        "broken street lights": 35,
         "littering/garbage on public places": 30,
         "other": 25,
         "vandalism issues":20,
@@ -86,7 +86,7 @@ def rule_based_score(issue):
     base=0
     print(issue_type)
     for i_type in issue_type.split(","):
-         base += base_severity[i_type.strip().lower()]
+         base += base_severity.get(i_type.strip().lower(), base_severity["other"])
     extra = 0
     if near_school_or_hospital:
         extra += 10
