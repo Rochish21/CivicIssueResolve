@@ -1,3 +1,4 @@
+import API_BASE_URL from "@/config";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -67,7 +68,7 @@ const handleImageUpload = async (file: File) => {
       }));
   setIsPredicting(true); 
   try {
-    const res = await fetch("http://127.0.0.1:5000/api/issues/predict", {
+    const res = await fetch(API_BASE_URL + "/issues/predict", {
       method: "POST",
       body: formData,
     });
@@ -174,7 +175,7 @@ const handleImageUpload = async (file: File) => {
         formDataToSend.append("image", imageFile);
       }
 
-      const response = await fetch("http://127.0.0.1:5000/api/issues", {
+      const response = await fetch(API_BASE_URL + "/issues", {
         method: "POST",
         body: formDataToSend,
       });
