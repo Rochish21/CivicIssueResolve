@@ -33,7 +33,7 @@ const Chatbot: React.FC = () => {
     else{
       send_data={ message: userMessage ,user:user,last_intent:last_intent,last_tracking_id:last_id}
     }
-    const response = await fetch("http://127.0.0.1:8000/chatbot", {
+    const response = await fetch((import.meta.env.VITE_CHATBOT_API_URL || "http://127.0.0.1:8000/chatbot"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

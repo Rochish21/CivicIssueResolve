@@ -1,13 +1,14 @@
-from ..ml.predict import analyze_issue_image
 from flask import Blueprint, request, jsonify, current_app, send_from_directory,redirect
 from .. import db
 from ..models.models import User, Issue, Comment,Flag
+from ..storage import save_issue_image
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from datetime import datetime,timedelta
 from flask_mail import Mail, Message
 from geopy.geocoders import Nominatim
 import os
+import tempfile
 import requests
 import re
 from random import randint
@@ -18,10 +19,6 @@ mail = Mail()
 UPLOAD_FOLDER = os.path.join(os.getcwd(),'uploads')
 otp_store = {}
 
-from flask import Flask, request, jsonify
-from datetime import datetime
-
-app = Flask(__name__)
 
 def is_near_school_or_hospital(lat, lng, radius_m=500):
     """Query OpenStreetMap Overpass API for schools or hospitals near (lat, lng)."""
@@ -222,14 +219,28 @@ def predict_issue_from_image():
 
     if not file:
         return jsonify({'error': 'No image uploaded'}), 400
+    if not (file.mimetype or "").lower().startswith("image/"):
+        return jsonify({'error': 'Only image uploads are accepted.'}), 400
 
-    upload_folder = 'uploads'
-    os.makedirs(upload_folder, exist_ok=True)
-    image_path = os.path.join(upload_folder, file.filename)
-    file.save(image_path)
+    extension = os.path.splitext(secure_filename(file.filename or "upload.jpg"))[1] or ".jpg"
+    temp_file = tempfile.NamedTemporaryFile(prefix="civic-predict-", suffix=extension, delete=False)
+    image_path = temp_file.name
+    temp_file.close()
 
-    result = analyze_issue_image(image_path)
-    return jsonify(result), 200
+    try:
+        file.save(image_path)
+        from ..ml.predict import analyze_issue_image
+        result = analyze_issue_image(image_path)
+        return jsonify(result), 200
+    except ModuleNotFoundError as exc:
+        current_app.logger.warning("ML inference dependencies are unavailable: %s", exc)
+        return jsonify({'error': 'Image prediction is temporarily unavailable on this deployment.'}), 503
+    except Exception:
+        current_app.logger.exception("Image prediction failed")
+        return jsonify({'error': 'Image prediction failed.'}), 500
+    finally:
+        if os.path.exists(image_path):
+            os.remove(image_path)
 
 
 #CITIZEN DASH BOARD
@@ -262,15 +273,6 @@ def create_issue():
 
     image_url = None
     image = request.files.get('image')
-    if image:
-        upload_folder = os.path.join(os.getcwd(), 'uploads')
-        os.makedirs(upload_folder, exist_ok=True)
-
-        image_filename = secure_filename(image.filename)
-        image_path = os.path.join(upload_folder, image_filename)
-        image.save(image_path)
-
-        image_url = f"{image_filename}"
     if not image:
         return jsonify('All fields need to be filled'),400
     
@@ -287,6 +289,14 @@ def create_issue():
 
     if not pincode:
         return jsonify({'error': 'Unable to determine pincode from location'}), 400
+
+    try:
+        image_url = save_issue_image(image)
+    except ValueError as exc:
+        return jsonify({'error': str(exc)}), 400
+    except Exception:
+        current_app.logger.exception("Issue image upload failed")
+        return jsonify({'error': 'Unable to store the issue image. Please try again.'}), 503
 
     department_map = {
         "road": "MRO",
@@ -358,7 +368,7 @@ def create_issue():
     }), 201
 
 #TRACK ISSUE
-@bp.route('track//issues/<string:issue_id>', methods=['GET'])
+@bp.route('/track/issues/<string:issue_id>', methods=['GET'])
 def get_issue(issue_id):
     issue = Issue.query.filter_by(issue_id=issue_id).first()
     if not issue:

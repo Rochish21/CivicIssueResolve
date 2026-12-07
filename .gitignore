@@ -1,0 +1,20 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+
+# Python runtime artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local database and runtime uploads
+backend/instance/*.db
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Frontend build artifacts
+frontend/node_modules/
+frontend/dist/

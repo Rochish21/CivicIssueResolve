@@ -1,3 +1,4 @@
+import API_BASE_URL, { getIssueImageUrl } from "@/config";
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,7 +65,7 @@ const TrackIssue = () => {
   setIssue(null);
 
   try {
-    const response = await fetch(`http://127.0.0.1:5000/api/track/issues/${id}`);
+    const response = await fetch(`${API_BASE_URL}/track/issues/${id}`);
 
     if (!response.ok) {
       throw new Error("Issue not found or failed to fetch");
@@ -244,9 +245,9 @@ const TrackIssue = () => {
                     <div className="mt-4">
                       <h3 className="font-semibold text-foreground mb-2">Attached Image</h3>
                       <img
-                        src={`http://127.0.0.1:5000/api/uploads/${issue.image_url}`}
+                        src={getIssueImageUrl(issue.image_url)}
                         className="w-32 h-32 rounded-xl border border-border  object-cover cursor-pointer transition-transform hover:scale-[1.02]"
-                        onClick={() => window.open(`http://127.0.0.1:5000/api/uploads/${issue.image_url}`, "_blank")}
+                        onClick={() => window.open(getIssueImageUrl(issue.image_url), "_blank")}
                         onError={(e) => (e.currentTarget.src = "/placeholder.jpg")}
                         alt={issue.title}
                       />

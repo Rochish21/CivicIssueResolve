@@ -1,3 +1,4 @@
+import API_BASE_URL from "@/config";
 import React, { useEffect,useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -57,7 +58,7 @@ const AuthorityDashboard = () => {
     if (!user || !user.id) return;
       const fetchIssues = async () => {
         try {
-          const response = await fetch(`http://127.0.0.1:5000/api/authority/issues/${user.id}`);
+          const response = await fetch(API_BASE_URL + `/authority/issues/${user.id}`);
           if (!response.ok) {
             throw new Error("Failed to fetch issues");
           }
@@ -105,7 +106,7 @@ const AuthorityDashboard = () => {
     if (authLoading) return;
     if (!user || !user.id) return;
     try {
-      const res = await fetch(`http://127.0.0.1:5000/api/issues/${issueId}/comments`, {
+      const res = await fetch(API_BASE_URL + `/issues/${issueId}/comments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content: comment, user_id: user.id }),
@@ -141,7 +142,7 @@ const AuthorityDashboard = () => {
       )
     );
     try {
-    const response = await fetch(`http://127.0.0.1:5000/api/issues/${issueId}`, {
+    const response = await fetch(API_BASE_URL + `/issues/${issueId}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",

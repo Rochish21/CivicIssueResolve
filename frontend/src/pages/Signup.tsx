@@ -1,3 +1,4 @@
+import API_BASE_URL from "@/config";
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -69,7 +70,7 @@ const Signup = () => {
 
   const sendOtp = async (target: string, method: "email" | "sms") => {
     try {
-      const res = await fetch("http://127.0.0.1:5000/api/send-otp", {
+      const res = await fetch(API_BASE_URL + "/send-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ target, method }),
@@ -89,7 +90,7 @@ const Signup = () => {
 
   const verifyOtp = async (target: string, otp: string,method:"email" | "sms") => {
     try {
-      const res = await fetch("http://127.0.0.1:5000/api/verify-otp", {
+      const res = await fetch(API_BASE_URL + "/verify-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ target, otp,method }),
