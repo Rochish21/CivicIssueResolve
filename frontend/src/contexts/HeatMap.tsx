@@ -1,3 +1,4 @@
+import API_BASE_URL from "@/config";
 import React, { useEffect, useState } from "react";
 import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
@@ -51,7 +52,7 @@ export default function HeatMapSection() {
     const call = async () => {
       setLoading(true);
       try {
-        const res = await fetch("http://127.0.0.1:5000/api/heatMap");
+        const res = await fetch(API_BASE_URL + "/heatMap");
         if (!res.ok) throw new Error("Failed to load");
         const data = await res.json();
 
