@@ -47,7 +47,7 @@ const AssignedReports = () => {
     setLoading(true);
     setError("");
            try {
-          const response = await fetch(${API_BASE_URL}/authority/issues/${user.id});
+          const response = await fetch(`${API_BASE_URL}/authority/issues/${user.id}`);
           if (!response.ok) {
             throw new Error("Failed to fetch issues");
           }
@@ -103,7 +103,7 @@ const AssignedReports = () => {
         notes:notes,
       };
 
-      const res = await fetch(${API_BASE_URL}/issues/${selectedIssue.issue_id}/flag, {
+      const res = await fetch(`${API_BASE_URL}/issues/${selectedIssue.issue_id}/flag`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
