@@ -1,3 +1,4 @@
+import API_BASE_URL from "@/config";
 import React, { useState,useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,7 +36,7 @@ const Profile = () => {
   const handleSave = async () => {
     setIsEditing(true);
     try {
-      const res = await fetch(`http://127.0.0.1:5000/api/users/${user.id}/profile`, {
+      const res = await fetch(API_BASE_URL + `/users/${user.id}/profile`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
@@ -79,7 +80,7 @@ useEffect(() => {
     setError("");
 
     try {
-      const res = await fetch(`http://127.0.0.1:5000/api/users/${user.id}/profile`);
+      const res = await fetch(API_BASE_URL + `/users/${user.id}/profile`);
       if (!res.ok) throw new Error("Failed to fetch user stats");
 
       const data = await res.json();
