@@ -219,6 +219,8 @@ def predict_issue_from_image():
 
     if not file:
         return jsonify({'error': 'No image uploaded'}), 400
+    if not (file.mimetype or "").lower().startswith("image/"):
+        return jsonify({'error': 'Only image uploads are accepted.'}), 400
 
     extension = os.path.splitext(secure_filename(file.filename or "upload.jpg"))[1] or ".jpg"
     temp_file = tempfile.NamedTemporaryFile(prefix="civic-predict-", suffix=extension, delete=False)
@@ -290,6 +292,8 @@ def create_issue():
 
     try:
         image_url = save_issue_image(image)
+    except ValueError as exc:
+        return jsonify({'error': str(exc)}), 400
     except Exception:
         current_app.logger.exception("Issue image upload failed")
         return jsonify({'error': 'Unable to store the issue image. Please try again.'}), 503
