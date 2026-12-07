@@ -1,3 +1,4 @@
+import API_BASE_URL from "@/config";
 import React, { useState ,useEffect} from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -42,7 +43,7 @@ const CitizenDashboard = () => {
     if (!user || !user.id) return;
     const fetchIssues = async () => {
       try {
-        const response = await fetch(`http://127.0.0.1:5000/api/issues/${user.id}`);
+        const response = await fetch(API_BASE_URL + `/issues/${user.id}`);
         if (!response.ok) {
           throw new Error("Failed to fetch issues");
         }
