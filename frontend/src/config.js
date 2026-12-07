@@ -1,5 +1,9 @@
 const configuredApiUrl = import.meta.env.VITE_API_BASE_URL?.trim();
-const API_BASE_URL = (configuredApiUrl || "http://127.0.0.1:5000/api").replace(/\/$/, "");
+// Use the deployed API as the production-safe fallback. Vercel may build without
+// project environment variables if they are missing or assigned to another environment.
+const API_BASE_URL = (
+  configuredApiUrl || "https://civic-issue-resolve-api.onrender.com/api"
+).replace(/\/$/, "");
 
 export const getIssueImageUrl = (imageUrl) => {
   if (!imageUrl) return "";
