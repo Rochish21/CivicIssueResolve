@@ -1,3 +1,4 @@
+import API_BASE_URL from "@/config";
 import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -66,7 +67,7 @@ const AssignedReports = () => {
   const fetchAssigned = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`http://127.0.0.1:5000/api/headAuthority/reports`);
+      const res = await fetch(${API_BASE_URL}/headAuthority/reports);
       if (!res.ok) throw new Error("Failed to load");
       const data = await res.json();
       setIssues(data.issues || []);
@@ -80,7 +81,7 @@ const AssignedReports = () => {
 
   const fetchAuthorities = async () => {
     try {
-      const res = await fetch(`http://127.0.0.1:5000/api/authorities`); 
+      const res = await fetch(${API_BASE_URL}/authorities); 
       if (!res.ok) throw new Error("Failed");
       const data = await res.json();
       setAuthorities(data.data || []);
@@ -104,7 +105,7 @@ const AssignedReports = () => {
         payload.notes = extra?.notes || "";
       }
 
-      const res = await fetch(`http://127.0.0.1:5000/api/${issue.issue_id}/action`, {
+      const res = await fetch(${API_BASE_URL}/${issue.issue_id}/action, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -201,9 +202,9 @@ const AssignedReports = () => {
                       <div className="mt-4">
                         <h3 className="font-semibold text-foreground mb-2">Attached Image</h3>
                         <img
-                          src={`http://127.0.0.1:5000/api/uploads/${issue.image_url}`}
+                          src={${API_BASE_URL}/uploads/${issue.image_url}}
                           className="w-32 h-32 rounded-xl border object-cover hover:scale-[1.02] cursor-pointer"
-                          onClick={() => window.open(`http://127.0.0.1:5000/api/uploads/${issue.image_url}`, "_blank")}
+                          onClick={() => window.open(${API_BASE_URL}/uploads/${issue.image_url}, "_blank")}
                           alt={issue.title}
                         />
                       </div>
