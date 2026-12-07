@@ -8,6 +8,10 @@ def _database_url():
     url = os.environ.get("DATABASE_URL", "sqlite:///app.db")
     if url.startswith("postgres://"):
         url = "postgresql://" + url[len("postgres://"):]
+    # This project installs psycopg2-binary; normalize Neon/SQLAlchemy psycopg v3 URLs
+    # to the installed psycopg2 driver so the app does not require psycopg v3.
+    if url.startswith("postgresql+psycopg://"):
+        url = "postgresql+psycopg2://" + url[len("postgresql+psycopg://"):]
     return url
 
 
