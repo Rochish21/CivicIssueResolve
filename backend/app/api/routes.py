@@ -740,6 +740,89 @@ def heat_map():
         res.append(new)
     return jsonify(res),200
         
+
+# CIVIC ASSISTANT
+@bp.route('/chatbot', methods=['POST'])
+def civic_chatbot():
+    """Rule-based civic help and permission-checked issue status lookup."""
+    data = request.get_json(silent=True) or {}
+    message = (data.get("message") or "").strip()
+    if not message:
+        return jsonify({"reply": "Please type a question so I can help.", "awaiting_tracking": False}), 400
+
+    text = message.lower()
+    user_id = data.get("user_id")
+    user = User.query.get(user_id) if user_id is not None else None
+
+    # An issue ID can be entered directly, or requested through a tracking question.
+    issue_match = re.search(r"ISS-[0-9]+", message, re.IGNORECASE)
+    wants_tracking = bool(issue_match) or bool(data.get("awaiting_tracking")) or any(
+        phrase in text for phrase in ("track issue", "track my issue", "issue status",
+                                      "check my issue", "status of my complaint",
+                                      "track complaint", "complaint status")
+    )
+
+    if wants_tracking:
+        if not user:
+            return jsonify({
+                "reply": "Please log in first. Then share your issue ID (it looks like ISS- followed by numbers), and I can check its status.",
+                "awaiting_tracking": True
+            }), 200
+
+        if not issue_match:
+            return jsonify({
+                "reply": "Please enter your issue ID (it looks like ISS- followed by numbers). You can find it in My Issues.",
+                "awaiting_tracking": True
+            }), 200
+
+        issue_id = issue_match.group(0).upper()
+        issue = Issue.query.filter_by(issue_id=issue_id).first()
+        if not issue:
+            return jsonify({"reply": "I couldn't find that issue ID. Please check it and try again.", "awaiting_tracking": True}), 200
+
+        is_reporter = issue.created_by_id == user.id
+        is_assigned_authority = user.is_admin and issue.assigned_to.filter_by(id=user.id).first() is not None
+        if not (is_reporter or is_assigned_authority or user.is_head):
+            return jsonify({"reply": "I can't show that issue because it isn't linked to your account.", "awaiting_tracking": False}), 200
+
+        assignees = issue.assigned_to.all()
+        assigned_names = ", ".join(person.username for person in assignees) or "Not assigned yet"
+        created = issue.created_at.strftime("%d %b %Y") if issue.created_at else "Unknown"
+        return jsonify({
+            "reply": (
+                f"I found {issue.issue_id}: {issue.title}. Status: {issue.status}. "
+                f"Priority: {issue.priority}. Category: {issue.category}. "
+                f"Assigned to: {assigned_names}. Reported on: {created}."
+            ),
+            "awaiting_tracking": False,
+            "last_tracking_id": issue.issue_id
+        }), 200
+
+    if any(word in text for word in ("hello", "hi", "hey", "good morning", "good evening")):
+        reply = "Hello! I can explain how Civic Issue Resolve works, help you report a civic problem, or check an issue using its ID."
+    elif any(word in text for word in ("report", "submit", "raise", "new complaint")):
+        reply = "To report a problem, log in as a citizen, open Report Issue, add a clear photo and location, review the detected category, enter the description, and submit. You can follow the issue in My Issues."
+    elif any(word in text for word in ("track", "status", "complaint", "issue id")):
+        if not user:
+            reply = "Please log in first. Then ask me to track an issue and provide its issue ID."
+        else:
+            reply = "I can check an issue for you. Please enter its issue ID (it looks like ISS- followed by numbers)."
+        return jsonify({"reply": reply, "awaiting_tracking": True}), 200
+    elif any(word in text for word in ("priority", "urgent", "high priority")):
+        reply = "Issues are assigned a priority using their category, severity, image-detection confidence, and nearby sensitive locations. Authorities can review and update issue status."
+    elif any(word in text for word in ("authority", "assigned", "department", "who handles")):
+        reply = "Issues are routed by category: road damage and potholes to the MRO; street lights and electrical issues to the Electric Line Inspector; garbage, trees, water and vandalism to the Municipality Authority; and traffic or illegal parking to the Traffic Inspector. Assignment also depends on the issue location's pincode."
+    elif any(word in text for word in ("resolved", "close", "completed")):
+        reply = "When an authority marks an issue as resolved, its updated status should appear in the citizen's My Issues view."
+    elif any(word in text for word in ("comment", "reply", "discussion")):
+        reply = "Open an issue from My Issues or the authority dashboard to view its discussion. Use the comments area to add an update."
+    elif any(word in text for word in ("help", "what can you do", "features")):
+        reply = "I can explain reporting, department assignment, priorities, comments and issue tracking. For a live status check, ask me to track an issue and provide its issue ID."
+    else:
+        reply = "I can help with reporting a civic issue, department assignment, priority, comments, or tracking. Try asking 'How do I report an issue?' or 'Track my issue'."
+
+    return jsonify({"reply": reply, "awaiting_tracking": False}), 200
+
 @bp.route('/health', methods=['GET'])
 def health():
     return jsonify({'status':'ok'})
